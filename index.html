@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart — Modern Blog, Projects, and Services</title>
+  <meta name="description" content="Smart is a modern, accessible blog with projects, services, testimonials, and contact—built for all ages with a friendly, vibrant style." />
+  <meta name="theme-color" content="#06b6d4" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root{
+      --brand: #06b6d4;
+      --brand-600: #0891b2;
+      --accent: #f97316;
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --ring: rgba(6,182,212,.45);
+      --shadow: 0 10px 25px rgba(2,6,23,.12);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --container: 1120px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg: #0b1220;
+        --panel: #0f172a;
+        --text: #e5e7eb;
+        --muted: #9aa4b2;
+        --border: #1f2937;
+        --shadow: 0 10px 25px rgba(2,6,23,.35);
+      }
+    }
+    :root[data-theme="dark"]{
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --text: #e5e7eb;
+      --muted: #9aa4b2;
+      --border: #1f2937;
+      --shadow: 0 10px 25px rgba(2,6,23,.35);
+    }
+    :root[data-theme="light"]{
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px rgba(2,6,23,.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 600px at 80% -20%, rgba(6,182,212,.14), transparent 60%),
+        radial-gradient(900px 500px at 10% -10%, rgba(249,115,22,.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font: 500 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; margin: 0 auto; max-width: var(--container); padding: 0 18px; }
+    .hidden { display: none !important; }
+    .skip-link {
+      position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+    }
+    .skip-link:focus {
+      left: 16px; top: 16px; width: auto; height: auto; z-index: 9999;
+      background: var(--panel); color: var(--text); padding: 10px 14px; border-radius: 10px; outline: 3px solid var(--ring);
+    }
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: saturate(140%) blur(8px);
+      background: color-mix(in oklab, var(--bg) 70%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--text) 15%, transparent);
+    }
+    @supports not (color-mix(in oklab, red, blue)) {
+      .site-header { background: rgba(255,255,255,.55); }
+      @media (prefers-color-scheme: dark){ .site-header { background: rgba(15,23,42,.55); } }
+    }
+    .nav-row { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 12px; }
+    .logo {
+      display: inline-flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .2px;
+    }
+    .logo-badge {
+      inline-size: 30px; block-size: 30px; border-radius: 9px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #fb923c, #f97316);
+      box-shadow: var(--shadow);
+    }
+    .logo-badge svg { width: 18px; height: 18px; color: #fff; }
+    .brand-text { font-size: 18px; }
+    .nav-toggle, .theme-toggle {
+      appearance: none; border: 0; background: transparent; color: var(--text);
+      width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; cursor: pointer;
+    }
+    .nav-toggle:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+    .nav {
+      position: fixed; inset: 66px 0 auto 0; background: var(--panel); transform: translateY(-16px) scale(.98);
+      opacity: 0; visibility: hidden; transition: .25s ease; box-shadow: var(--shadow); border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .nav.open { transform: none; opacity: 1; visibility: visible; }
+    .nav ul { list-style: none; margin: 0; padding: 12px; display: grid; gap: 6px; }
+    .nav a { display: block; padding: 12px 14px; border-radius: 10px; color: var(--text); }
+    .nav a:hover, .nav a:focus-visible { background: rgba(6,182,212,.12); }
+    @media (min-width: 880px){
+      .nav-toggle { display: none; }
+      .nav {
+        position: static; inset: auto; background: transparent; transform: none; opacity: 1; visibility: visible; box-shadow: none;
+      }
+      .nav ul { display: flex; gap: 6px; padding: 0; }
+      .nav a { padding: 10px 12px; }
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); cursor: pointer; font-weight: 800;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--brand), var(--brand-600)); border-color: transparent; color: white; }
+    .btn-ghost { background: transparent; }
+    .btn-accent { background: linear-gradient(135deg, #fb923c, #f97316); border-color: transparent; color: white; }
+    .btn:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(6,182,212,.12); color: color-mix(in oklab, var(--text) 88%, white);
+      border: 1px solid rgba(6,182,212,.28); font-size: 12px; letter-spacing: .2px;
+    }
+    .grid { display: grid; gap: 18px; }
+    @media (min-width: 700px){ .grid.cols-3 { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 700px){ .grid.cols-2 { grid-template-columns: repeat(2, 1fr); } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    section { padding: 56px 0; }
+    .hero { padding: 80px 0 56px; }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 8px 0 12px; letter-spacing: -.02em; }
+    h2 { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.2; margin: 0 0 6px; }
+    h3 { font-size: 18px; margin: 4px 0 6px; }
+    p.lead { font-size: clamp(16px, 2.4vw, 19px); color: var(--muted); margin: 0 0 18px; }
+    .hero-wrap { display: grid; gap: 22px; align-items: center; }
+    @media (min-width: 900px){ .hero-wrap { grid-template-columns: 1.2fr 1fr; } }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-visual {
+      min-height: 260px; padding: 18px; position: relative; overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(16px); opacity: .9; mix-blend-mode: screen;
+    }
+    .orb.one { width: 190px; height: 190px; background: radial-gradient(circle at 30% 30%, #38bdf8, transparent 60%); top: -24px; left: -24px; }
+    .orb.two { width: 210px; height: 210px; background: radial-gradient(circle at 60% 40%, #f97316, transparent 60%); bottom: -30px; right: -30px; }
+    .card {
+      padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--panel); box-shadow: var(--shadow);
+    }
+    .meta { color: var(--muted); font-size: 13px; }
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: color-mix(in oklab, var(--panel) 90%, transparent); color: var(--text);
+    }
+    @supports not (color-mix(in oklab, white, black)){
+      .input { background: var(--panel); }
+    }
+    .input:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+    textarea.input { min-height: 140px; resize: vertical; }
+    .projects .project { overflow: hidden; padding: 0; display: grid; grid-template-rows: auto 1fr; }
+    .project .thumb {
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(120deg, rgba(6,182,212,.25), rgba(249,115,22,.25));
+      display: grid; place-items: center; color: #fff;
+    }
+    .project .thumb svg { width: 32px; height: 32px; opacity: .95; }
+    .project .body { padding: 14px; }
+    .gallery {
+      display: grid; gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width: 740px){ .gallery { grid-template-columns: repeat(4, 1fr); } }
+    .tile {
+      aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--border);
+      background: conic-gradient(from 0deg, rgba(6,182,212,.25), rgba(249,115,22,.25), rgba(6,182,212,.25));
+      box-shadow: var(--shadow);
+      display: grid; place-items: center; color: #fff; font-weight: 900; letter-spacing: .4px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .chip {
+      display: inline-flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); cursor: pointer; font-size: 13px;
+    }
+    .chip input { appearance: none; width: 14px; height: 14px; border: 1.5px solid var(--border); border-radius: 4px; display: grid; place-items: center; }
+    .chip input:checked { background: var(--brand); border-color: var(--brand); }
+    .chip input:checked::after { content: ""; width: 6px; height: 6px; background: #fff; border-radius: 2px; }
+    .post { overflow: hidden; padding: 0; display: grid; grid-template-rows: auto 1fr; }
+    .post .thumb {
+      aspect-ratio: 16/9; background: linear-gradient(120deg, rgba(6,182,212,.25), rgba(6,182,212,.10) 50%, rgba(249,115,22,.25));
+      display: grid; place-items: center; color: #fff;
+    }
+    .post .body { padding: 14px; }
+    .post .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .tag { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: rgba(6,182,212,.12); border: 1px solid rgba(6,182,212,.28); color: color-mix(in oklab, var(--text) 88%, white); }
+    .testi-wrap { position: relative; overflow: hidden; }
+    .testi-track { display: flex; transition: transform .3s ease; }
+    .testi { min-width: 100%; padding: 16px; }
+    .testi .who { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 14px; }
+    .dots { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); border: 1px solid var(--border); cursor: pointer; }
+    .dot.active { background: var(--brand); border-color: var(--brand); }
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0; color: var(--muted); font-size: 14px;
+    }
+    .social { display: flex; gap: 10px; flex-wrap: wrap; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(12px);
+      background: var(--panel); color: var(--text); padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transition: .25s ease; z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="#home" class="logo" aria-label="Smart Home">
+        <span class="logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" role="img" aria-label="Smart logo">
+            <path d="M7 8c0-2.2 2-4 5-4s5 1.3 5 3.2c0 1.6-1.4 2.6-3.7 3.2l-2.6.6c-2.4.5-3.7 1.4-3.7 3 0 2 1.9 3.4 5 3.4s5-1.5 5-3.5"
+                  stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">Smart</span>
+      </a>
+
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+          <svg id="sun" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zM1 13h3v-2H1v2zm10 10h2v-3h-2v3zM4.95 19.07l1.41 1.41 1.8-1.79-1.42-1.42-1.79 1.8zM20 11v2h3v-2h-3zM17.24 4.84l1.42 1.42 1.79-1.8-1.41-1.41-1.8 1.79zM11 1h2v3h-2V1zm5.66 14.95l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM12 7a5 5 0 100 10A5 5 0 0012 7z"/></svg>
+          <svg id="moon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none;"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+            <path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav id="primary-nav" class="nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#blog">Blog</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+          <li><a class="btn btn-accent" href="#newsletter">Subscribe</a></li>
+          <li><a class="btn btn-primary" href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="home" class="hero">
+      <div class="container hero-wrap">
+        <div>
+          <span class="badge">Fresh reads, real projects, friendly vibes</span>
+          <h1>Smart — ideas that spark action</h1>
+          <p class="lead">A welcoming blog for curious minds. Explore practical tips, behind‑the‑scenes projects, and helpful guides for students, teens, and lifelong learners.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#blog">Read the blog</a>
+            <a class="btn btn-ghost" href="#projects">See projects</a>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <div class="badge">No fluff—just useful insights</div>
+            <div class="badge">Ad‑light and community‑friendly</div>
+          </div>
+        </div>
+
+        <div class="panel hero-visual" role="img" aria-label="Abstract gradient orbs">
+          <div class="orb one"></div>
+          <div class="orb two"></div>
+          <svg viewBox="0 0 300 180" aria-hidden="true" style="position:relative; z-index:1;">
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#06b6d4"/>
+                <stop offset="1" stop-color="#f97316"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="10" width="280" height="160" rx="16" fill="url(#grad)" opacity=".18" stroke="rgba(255,255,255,.25)"/>
+            <g fill="none" stroke="url(#grad)" opacity=".9" stroke-width="1.5">
+              <path d="M10 90 Q150 10 290 90" />
+              <path d="M10 110 Q150 190 290 110" />
+            </g>
+            <g fill="#fff" opacity=".95">
+              <circle cx="60" cy="90" r="6"/>
+              <circle cx="120" cy="60" r="5"/>
+              <circle cx="180" cy="120" r="4"/>
+              <circle cx="240" cy="80" r="6"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <h2>About Smart</h2>
+        <p class="lead">Writing to illuminate what connects us—and to help people feel a little less lost.</p>
+        <div class="grid cols-2" style="margin-top:16px;">
+          <div class="card">
+            <h3>My story</h3>
+            <p>I started my journey into blog writing with the belief that writers and storytellers have a responsibility to illuminate the universal truths that unite us. For me, writing isn't just about words on a page; it's about acknowledging the humanity in others.</p>
+            <p>As an avid reader and writer, I've spent years crafting books, articles, and poems, and I'm currently in the process of writing a play. My mission is to help people feel less lost. I believe that sometimes we are searching rather than wandering, and what we find is always enough.</p>
+            <p>Through this blog, I hope to share the wonderful and exciting things I know, creating a space for stories that connect us all.</p>
+          </div>
+          <div class="card">
+            <h3>What you’ll find</h3>
+            <p>Step‑by‑step guides, reflections, and helpful ideas—short enough for a bus ride, meaningful enough to stick. No jargon, just clarity and care.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container">
+        <h2>Services</h2>
+        <p class="lead">Partner with Smart for content, collaboration, and hands‑on help.</p>
+        <div class="grid cols-3" style="margin-top:16px;">
+          <article class="card">
+            <h3>Sponsored posts</h3>
+            <p>Authentic, useful write‑ups that add value to readers. Clear “sponsored” labeling and editorial independence.</p>
+          </article>
+          <article class="card">
+            <h3>Workshops</h3>
+            <p>Live or virtual sessions on writing, study skills, design basics, or web fundamentals—tailored for teens to adults.</p>
+          </article>
+          <article class="card">
+            <h3>Consulting</h3>
+            <p>Feedback on projects, resumes/portfolios, or content strategy. Practical, friendly guidance with actionable steps.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="projects">
+      <div class="container">
+        <h2>Projects</h2>
+        <p class="lead">A peek at what we’ve built or are building—small, sharp, and useful.</p>
+        <div class="grid cols-3" style="margin-top:16px;">
+          <article class="card project">
+            <div class="thumb" role="img" aria-label="Project thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 7h16v10H4zM2 6h20v2H2zM7 18h10v2H7z"/></svg>
+            </div>
+            <div class="body">
+              <h3>Focus Landing</h3>
+              <p class="meta">UI/UX, Front‑end, 2025</p>
+            </div>
+          </article>
+          <article class="card project">
+            <div class="thumb" role="img" aria-label="Project thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18v4H3zM5 10h14v10H5z"/></svg>
+            </div>
+            <div class="body">
+              <h3>StudyHub</h3>
+              <p class="meta">Prototype, Responsive, 2025</p>
+            </div>
+          </article>
+          <article class="card project">
+            <div class="thumb" role="img" aria-label="Project thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v6H4zM4 12h10v8H4z"/></svg>
+            </div>
+            <div class="body">
+              <h3>Smart Toolkit</h3>
+              <p class="meta">Design system, Components, 2025</p>
+            </div>
+          </article>
+        </div>
+
+        <div style="height:16px;"></div>
+        <h3>Gallery</h3>
+        <p class="meta">Highlights and experiments</p>
+        <div class="gallery" aria-label="Project gallery">
+          <div class="tile">01</div>
+          <div class="tile">02</div>
+          <div class="tile">03</div>
+          <div class="tile">04</div>
+          <div class="tile">05</div>
+          <div class="tile">06</div>
+          <div class="tile">07</div>
+          <div class="tile">08</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog">
+      <div class="container">
+        <h2>Blog</h2>
+        <p class="lead">Search and filter posts by topic.</p>
+
+        <div class="panel" style="padding:14px; margin-bottom:14px;">
+          <div class="filters">
+            <input id="post-search" class="input" type="search" placeholder="Search posts..." aria-label="Search blog posts" style="flex:1; min-width: 200px;">
+            <label class="chip"><input type="checkbox" value="tech"> Tech</label>
+            <label class="chip"><input type="checkbox" value="design"> Design</label>
+            <label class="chip"><input type="checkbox" value="productivity"> Productivity</label>
+            <label class="chip"><input type="checkbox" value="lifestyle"> Lifestyle</label>
+          </div>
+        </div>
+
+        <div id="posts" class="grid cols-3">
+          <article class="card post" data-tags="tech,productivity">
+            <div class="thumb" role="img" aria-label="Post thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v4H4zM6 10h12v10H6z"/></svg>
+            </div>
+            <div class="body">
+              <h3><a href="the-secret-of-reading.html">The Secret of Reading</a></h3>
+              <p class="meta">August 14, 2025 • 5 min read</p>
+              <p>"A book can take you around the world and back, all you need to do is open it."</p>
+              <div class="tags"><span class="tag">Productivity</span><span class="tag">Tech</span></div>
+            </div>
+          </article>
+
+          <article class="card post" data-tags="design,lifestyle">
+            <div class="thumb" role="img" aria-label="Post thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v2H3zM5 9h14v10H5z"/></svg>
+            </div>
+            <div class="body">
+              <h3>Color basics for non‑designers</h3>
+              <p class="meta">June 10, 2025 • 7 min read</p>
+              <p>Quick rules to pick colors that feel balanced and welcoming.</p>
+              <div class="tags"><span class="tag">Design</span><span class="tag">Lifestyle</span></div>
+            </div>
+          </article>
+
+          <article class="card post" data-tags="tech">
+            <div class="thumb" role="img" aria-label="Post thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 7h20v10H2zM6 5h12v2H6zM8 17h8v2H8z"/></svg>
+            </div>
+            <div class="body">
+              <h3>Beginner’s guide to web performance</h3>
+              <p class="meta">May 28, 2025 • 8 min read</p>
+              <p>Simple wins for faster sites on slow connections.</p>
+              <div class="tags"><span class="tag">Tech</span></div>
+            </div>
+          </article>
+
+          <article class="card post" data-tags="productivity,lifestyle">
+            <div class="thumb" role="img" aria-label="Post thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10v2H7zM4 8h16v12H4z"/></svg>
+            </div>
+            <div class="body">
+              <h3>Weekend reset checklist</h3>
+              <p class="meta">May 16, 2025 • 4 min read</p>
+              <p>Light routine to prep your week without killing your weekend.</p>
+              <div class="tags"><span class="tag">Lifestyle</span><span class="tag">Productivity</span></div>
+            </div>
+          </article>
+
+          <article class="card post" data-tags="design,tech">
+            <div class="thumb" role="img" aria-label="Book cover for The Secret of Reading">
+    <img src="book-cover.jpg" alt="A magical world coming out of an open book.">
+</div>
+            <div class="body">
+              <h3>Designing for everyone</h3>
+              <p class="meta">May 05, 2025 • 6 min read</p>
+              <p>Contrast, size, and motion preferences—accessibility that feels good.</p>
+              <div class="tags"><span class="tag">Design</span><span class="tag">Tech</span></div>
+            </div>
+          </article>
+
+          <article class="card post" data-tags="productivity">
+            <div class="thumb" role="img" aria-label="Post thumbnail">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v12H3zM7 4h10v2H7z"/></svg>
+            </div>
+            <div class="body">
+              <h3>How to plan a study sprint</h3>
+              <p class="meta">Apr 24, 2025 • 5 min read</p>
+              <p>A simple framework to hit goals without burnout.</p>
+              <div class="tags"><span class="tag">Productivity</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="newsletter">
+      <div class="container">
+        <h2>Newsletter</h2>
+        <p class="lead">One thoughtful email per month. No spam, easy unsubscribe.</p>
+        <form name="newsletter" id="newsletter-form" class="card" method="POST" data-netlify="true" data-netlify-honeypot="phone">
+          <input type="hidden" name="form-name" value="newsletter" />
+          <p class="hidden">
+            <label>Phone (leave this empty): <input name="phone" /></label>
+          </p>
+          <label>
+            <span>Email</span>
+            <input class="input" type="email" name="email" placeholder="audrey@example.com" required />
+          </label>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-accent">Subscribe</button>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);">
+              <input type="checkbox" name="consent" required />
+              I agree to receive emails and understand I can unsubscribe anytime.
+            </label>
+          </div>
+          <p style="color:var(--muted); font-size:13px; margin:0;">Powered by Netlify Forms. You’ll see submissions in your Netlify dashboard.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="container">
+        <h2>Contact</h2>
+        <p class="lead">Have a question or a collaboration idea? Reach out.</p>
+        <div class="grid cols-2" style="margin-top:16px;">
+          <form name="contact" id="contact-form" class="card" method="POST" data-netlify="true" data-netlify-honeypot="bot-field">
+            <input type="hidden" name="form-name" value="contact" />
+            <p class="hidden">
+              <label>Don’t fill this out: <input name="bot-field" /></label>
+            </p>
+            <label>
+              <span>Name</span>
+              <input class="input" type="text" name="name" placeholder="audrey" required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input class="input" type="email" name="email" placeholder="audrey@example.com" required />
+            </label>
+            <label>
+              <span>Subject</span>
+              <input class="input" type="text" name="subject" placeholder="How can we help?" required />
+            </label>
+            <label>
+              <span>Message</span>
+              <textarea class="input" name="message" placeholder="Tell us about your idea..." required></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Send message</button>
+            <p style="color:var(--muted); font-size:13px; margin:0;">Powered by Netlify Forms. You’ll see submissions in your Netlify dashboard.</p>
+          </form>
+
+          <div class="card" role="complementary" aria-label="Contact details">
+            <h3>Email us</h3>
+            <p class="lead" style="margin:6px 0 10px;">
+              <a href="mailto:willsmart006@gmail.com">willsmart006@gmail.com</a>
+            </p>
+            <p style="margin:0;">Mon–Fri, 9am–5pm</p>
+            <div style="height:10px;"></div>
+            <div class="social" aria-label="Social links">
+              <a class="btn btn-ghost" href="https://www.instagram.com/smart_kll?igsh=d2Vkb2VkaTUxczE4" target="_blank" rel="noopener noreferrer" aria-label="Smart on Instagram">@smart_kll</a>
+              <a class="btn btn-ghost" href="https://twitter.com/@willsmart006" target="_blank" rel="noopener noreferrer" aria-label="Smart on X (Twitter)">@willsmart006</a>
+              <a class="btn btn-ghost" href="https://github.com/Will-stack-bit/my-portfolio-contact" target="_blank" rel="noopener noreferrer" aria-label="Smart on GitHub">GitHub repo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <span>© <span id="year"></span> Smart. All rights reserved.</span>
+      <span>Made with care — fast, accessible, and responsive.</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Done!</div>
+
+  <script>
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const nav = $('#primary-nav');
+    const toggle = $('.nav-toggle');
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      nav.classList.toggle('open');
+    });
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      if (getComputedStyle(toggle).display !== 'none') {
+        toggle.setAttribute('aria-expanded', 'false');
+        nav.classList.remove('open');
+      }
+    }));
+
+    const themeButton = $('#theme-toggle');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const storedTheme = localStorage.getItem('smart_theme');
+    applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
+    themeButton.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+    function applyTheme(mode, store=false){
+      document.documentElement.dataset.theme = mode;
+      $('#sun').style.display = mode === 'dark' ? 'none' : 'block';
+      $('#moon').style.display = mode === 'dark' ? 'block' : 'none';
+      if (store) localStorage.setItem('smart_theme', mode);
+      document.documentElement.style.colorScheme = mode;
+    }
+
+    $$('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const id = link.getAttribute('href');
+        if (id.length > 1) {
+          const target = document.querySelector(id);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.pushState(null, '', id);
+          }
+        }
+      });
+    });
+
+    const search = $('#post-search');
+    const chips = $$('.chip input');
+    const posts = $$('#posts .post');
+    function filterPosts(){
+      const q = (search.value || '').toLowerCase().trim();
+      const tags = chips.filter(c => c.checked).map(c => c.value);
+      posts.forEach(p => {
+        const text = p.textContent.toLowerCase();
+        const ptags = (p.dataset.tags || '').split(',').map(s => s.trim());
+        const matchesText = q === '' || text.includes(q);
+        const matchesTags = tags.length === 0 || tags.every(t => ptags.includes(t));
+        p.style.display = (matchesText && matchesTags) ? '' : 'none';
+      });
+    }
+    if (search) search.addEventListener('input', filterPosts);
+    chips.forEach(c => c.addEventListener('change', filterPosts));
+
+    const track = document.getElementById('testi-track');
+    const dots = $$('.dot');
+    function goTo(idx){
+      const max = dots.length - 1;
+      idx = Math.max(0, Math.min(idx, max));
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      dots.forEach((d, i) => {
+        d.classList.toggle('active', i === idx);
+        d.setAttribute('aria-selected', String(i === idx));
+      });
+    }
+    dots.forEach(d => d.addEventListener('click', () => goTo(parseInt(d.dataset.idx, 10))));
+    let autoIdx = 0;
+    setInterval(() => { autoIdx = (autoIdx + 1) % dots.length; goTo(autoIdx); }, 6000);
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
